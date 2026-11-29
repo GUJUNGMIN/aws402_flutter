@@ -77,7 +77,7 @@ void main() {
     await controller.requestMeasurement();
     await until(() => !controller.sending);
     expect(controller.state.latestGrade, 'EMERGENCY');
-    expect(controller.state.canStartWork, false);
+    expect(controller.state.canStartWork, true);
   });
 
   test('워치 실측 세 값만 저장 후 화면과 시작 조건에 반영한다', () async {
@@ -108,7 +108,7 @@ void main() {
     expect(controller.state.canStartWork, false);
   });
 
-  test('정상 이후 비정상 최신 판정이면 시작 조건을 해제한다', () async {
+  test('정상 이후 경고가 저장되어도 시작할 수 있다', () async {
     await controller.connect();
     await controller.requestMeasurement();
     await until(() => !controller.sending);
@@ -118,7 +118,7 @@ void main() {
     await until(() => !controller.sending);
     expect(controller.state.latestGrade, 'WARNING');
     expect(controller.state.hasSavedMeasurement, true);
-    expect(controller.state.canStartWork, false);
+    expect(controller.state.canStartWork, true);
   });
 
   test('오래된 값·잘못된 값·중복 ID를 서버로 보내지 않는다', () async {

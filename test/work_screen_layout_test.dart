@@ -325,7 +325,10 @@ void main() {
         expect(find.text('98%'), findsOneWidget);
         expect(find.text(scenario), findsNWidgets(3));
         expect(find.text('오늘도 안전하게 근무하세요!'), findsNothing);
-        expect(find.text('건강 미측정'), findsOneWidget);
+        expect(find.text('건강 미측정'), findsNothing);
+        await tester.tap(find.text('업무 시작하기'));
+        await settleMobileApi(tester);
+        expect(find.text('근무 중'), findsOneWidget);
       } else {
         expect(find.text('오늘도 안전하게 근무하세요!'), findsOneWidget);
         expect(

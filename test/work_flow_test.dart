@@ -51,20 +51,18 @@ void main() {
     expect(state.initialHealthChecked, false);
     expect(state.latestBpm, isNull);
   });
-  test('실제 연결과 서버 정상 판정이 모두 있어야 시작한다', () {
+  test('연결과 서버 저장을 확인하면 주의 판정이어도 시작한다', () {
     final state = WorkState();
     expect(state.startWork(), false);
     state.updateWatchConnection(true);
     expect(state.startWork(), false);
     state.applyServerMeasurement(95, 37.5, 95, false, 'NOTICE');
-    expect(state.startWork(), false);
-    saveNormal(state);
     expect(state.startWork(), true);
     state.updateWatchConnection(false);
     expect(state.initialHealthChecked, false);
     expect(state.hasSavedMeasurement, false);
   });
-  test('근무 종료 후 워치는 유지하고 새 저장 정상 판정이 필요하다', () {
+  test('근무 종료 후 워치는 유지하고 새 측정 저장이 필요하다', () {
     final state = WorkState()..updateWatchConnection(true);
     saveNormal(state);
     expect(state.startWork(), true);

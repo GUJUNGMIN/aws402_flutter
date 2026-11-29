@@ -191,7 +191,7 @@ class _HomeScreenState extends State<HomeScreen> {
           content: Text(
             '업무를 시작하려면 다음 항목을 완료해 주세요.\n\n'
             '${missing.map((item) => '• $item').join('\n')}\n\n'
-            '워치 측정값의 서버 저장과 정상 판정이 필요합니다.',
+            '워치 측정값의 서버 저장이 필요합니다.',
           ),
           actions: [
             TextButton(

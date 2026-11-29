@@ -57,8 +57,8 @@ class WorkState {
   String latestGrade = 'NORMAL';
   bool serverConnected = false;
   String serverMessage = '서버 응답 대기';
-  // 구정민 : 수정 - 근무 시작은 워치 연결과 이번 근무의 건강 측정 완료 시에만 허용한다.
-  /// [인수인계] 대기 상태·워치 실제 연결·서버 NORMAL 최초 측정 조건이 모두 충족됐는지 반환한다.
+  // 구정민 : 수정 - 워치가 연결되어 있고 이번 근무의 측정 저장이 확인되면 등급과 관계없이 시작할 수 있다.
+  /// [인수인계] 대기 상태·워치 실제 연결·서버에 저장된 최초 측정 조건이 모두 충족됐는지 반환한다.
   bool get canStartWork =>
       phase == WorkPhase.ready && watchConnected && initialHealthChecked;
 
@@ -75,7 +75,7 @@ class WorkState {
   bool get isStopped => phase == WorkPhase.stopped;
 
   // 구정민 : 서버 저장 성공 후 호출되는 화면 동기화 함수. 건강 등급은 서버 응답만 사용한다.
-  /// [인수인계] 검증된 저장 응답 수치와 등급을 반영한다. 연결 중 NORMAL일 때만 최초 측정 시작 조건을 만족시킨다.
+  /// [인수인계] 검증된 저장 응답 수치와 등급을 반영한다. 연결 중 서버 저장을 확인하면 최초 측정을 완료한다.
   void applyServerMeasurement(
     int bpm,
     double temperature,
@@ -83,9 +83,8 @@ class WorkState {
     bool fallDetected,
     String grade,
   ) {
-    // 저장 성공과 업무 시작 허용은 다르다. 비정상 판정도 표시하되 시작 조건은 충족시키지 않는다.
     grade = HealthStatus.normalize(grade);
-    initialHealthChecked = watchConnected && grade == 'NORMAL';
+    initialHealthChecked = watchConnected;
     hasSavedMeasurement = true;
     latestBpm = bpm;
     latestTemperature = temperature;
@@ -138,7 +137,7 @@ class WorkState {
   }
 
   // 구정민 : 서버 근무 저장과 별도로 화면의 시작 조건·시각을 관리한다.
-  /// [인수인계] 화면 상태에서 연결·정상 최초 측정 조건을 검사한다. WORK_LIST 저장은 호출부 API에서 별도로 수행한다.
+  /// [인수인계] 화면 상태에서 연결·최초 측정 저장 조건을 검사한다. WORK_LIST 저장은 호출부 API에서 별도로 수행한다.
   bool startWork({DateTime? now}) {
     // 구정민 : 수정 - 화면을 우회해도 워치 연결·건강 측정 전에는 근무를 시작하지 않는다.
     if (!canStartWork) return false;

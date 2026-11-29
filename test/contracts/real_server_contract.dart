@@ -36,7 +36,7 @@ void main() {
       var sample = HealthMeasurement(
         sampleId: 'flutter-contract-initial',
         measuredAt: DateTime.now(),
-        bpm: 85,
+        bpm: 115,
         temperature: 36.567,
         spo2: 98,
       );
@@ -62,6 +62,7 @@ void main() {
         await controller.requestMeasurement();
         await _wait(controller);
         expect(controller.state.canStartWork, true, reason: controller.message);
+        expect(controller.state.latestGrade, 'WARNING');
         expect(controller.state.latestTemperature, 36.57);
         final duplicate = await api.sendMeasurement(sample);
         expect(duplicate['duplicate'], true);
