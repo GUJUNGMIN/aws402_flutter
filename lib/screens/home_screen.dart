@@ -309,6 +309,7 @@ class _HomeScreenState extends State<HomeScreen> {
       setState(() {
         _work.startRest();
       });
+      unawaited(_watchSession((l) => l.startBreak(), '워치 휴식 시작'));
       final resumed = await Navigator.pushNamed<bool>(
         context,
         AppRoutes.rest,
