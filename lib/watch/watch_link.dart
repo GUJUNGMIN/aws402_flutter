@@ -56,6 +56,11 @@ class WatchLink {
   /// main.dart가 등록한다. 테스트처럼 등록되지 않았으면 null이며 워치 명령을 보내지 않는다.
   static WatchLink? instance;
 
+  /// 이전 측정 수치 보관용 (업무 시작 후 1분 요약에서 null 수치 대체용)
+  static double? lastHr;
+  static double? lastSpo2;
+  static double? lastSkin;
+
   /// 근무 전 측정 항목. HRV는 서버로 보내지 않으므로 재지 않는다 (60초 절약).
   static const precheckItems = ['HR', 'SPO2', 'SKIN_TEMP'];
 
@@ -279,27 +284,43 @@ class WatchLink {
     final hr = value('HR', '심박');
     final spo2 = value('SPO2', 'SpO2');
     final skin = value('SKIN_TEMP', '피부 온도');
-    return _build(env, hr, spo2, skin, env.createdAt, missing);
+
+    final result = _build(env, hr, spo2, skin, env.createdAt, missing);
+    if (result.complete && hr != null && spo2 != null && skin != null) {
+      lastHr = hr;
+      lastSpo2 = spo2;
+      lastSkin = skin;
+    }
+    return result;
   }
 
   /// SUMMARY_MINUTE → HealthMeasurement. 측정 시각은 구간 끝(toMs)이다.
+  /// 업무 시작 후 주기적 1분 요약에서 null인 수치는 이전에 측정했던 값으로 대체한다.
   static WatchSampleResult fromSummary(Envelope env) {
     final p = env.payload;
     final missing = <String>[];
-    double? value(String key, String label) {
-      final v = (p[key] as num?)?.toDouble();
-      if (v == null) missing.add('$label 없음');
-      return v;
-    }
 
-    final hr = value('hrAvg', '심박');
-    final spo2 = value('spo2', 'SpO2');
-    final skin = value('skinTempC', '피부 온도');
+    final rawHr = (p['hrAvg'] as num?)?.toDouble();
+    final rawSpo2 = (p['spo2'] as num?)?.toDouble();
+    final rawSkin = (p['skinTempC'] as num?)?.toDouble();
+
+    if (rawHr != null) lastHr = rawHr;
+    if (rawSpo2 != null) lastSpo2 = rawSpo2;
+    if (rawSkin != null) lastSkin = rawSkin;
+
+    final effectiveHr = rawHr ?? lastHr;
+    final effectiveSpo2 = rawSpo2 ?? lastSpo2;
+    final effectiveSkin = rawSkin ?? lastSkin;
+
+    if (effectiveHr == null) missing.add('심박 없음');
+    if (effectiveSpo2 == null) missing.add('SpO2 없음');
+    if (effectiveSkin == null) missing.add('피부 온도 없음');
+
     if (missing.isNotEmpty && p['note'] != null) {
       missing.add('워치: ${p['note']}');
     }
     final toMs = (p['toMs'] as num?)?.toInt() ?? env.createdAt;
-    return _build(env, hr, spo2, skin, toMs, missing);
+    return _build(env, effectiveHr, effectiveSpo2, effectiveSkin, toMs, missing);
   }
 
   static WatchSampleResult _build(
